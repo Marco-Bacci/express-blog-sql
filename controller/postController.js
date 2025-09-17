@@ -76,18 +76,16 @@ const update = (req, res) => {
 };
 // delete
 const destroy = (req, res) => {
-  const id = parseInt(req.params.id);
-  const dessert = desserts.find((item) => item.id === id);
-  // console.log(req.params)
-  // console.log(dessert)
-  // console.log(desserts.indexOf(dessert))
-  desserts.splice(desserts.indexOf(dessert), 1);
-  if (!dessert) {
-    return res
-      .status(404)
-      .json({ error: "Not Found", message: "Dessert non trovato" });
-  }
-  res.sendStatus(204);
+  const { id } = req.params;
+  const sql = "DELETE FROM posts WHERE id = ?";
+  connection.query(sql, [id], (err) => {
+    if (err) {
+      return res
+        .status(500)
+        .json({ error: "errore nell'esecuzione della query" + err });
+    }
+    res.sendStatus(204);
+  });
 };
 
 module.exports = {
