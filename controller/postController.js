@@ -15,18 +15,21 @@ const index = (req, res) => {
 };
 // show
 const show = (req, res) => {
-  const id = parseInt(req.params.id);
-  // metodo find per trovare elemento dell'array attraverso id
-  const dessert = desserts.find((item) => {
-    return item.id === id;
-    // verifico se il dessert non è stato trovato
+  const { id } = req.params;
+
+  const sql = "SELECT * FROM posts WHERE id = ?";
+
+  connection.query(sql, [id], (err, results) => {
+    if (err) {
+      return res
+        .status(500)
+        .json({ error: `errore durante l'esecuzione della query: ${err}` });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ error: "pizza non trovata" });
+    }
+    res.json(results[0])
   });
-  if (!dessert) {
-    return res
-      .status(404)
-      .json({ error: "Not Found", message: "Dessert non trovato" });
-  }
-  res.json(dessert);
 };
 
 // create
