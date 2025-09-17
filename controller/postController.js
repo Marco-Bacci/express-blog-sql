@@ -1,5 +1,5 @@
 // importo il file dessert dentro la cartella data
-const desserts = require("../data/desserts.js");
+const desserts = require("../data/db.js");
 // definizione delle funzioni
 // index
 const index = (req, res) => {
