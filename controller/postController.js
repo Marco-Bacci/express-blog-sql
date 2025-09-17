@@ -1,20 +1,17 @@
 // importo il file dessert dentro la cartella data
-const desserts = require("../data/db.js");
+const connection = require("../data/db.js");
 // definizione delle funzioni
 // index
 const index = (req, res) => {
-  // bonus: recupero la chiave
-  const tag = req.query.tags;
-
-  let filteredDesserts = desserts;
-
-  if (tag != undefined) {
-    filteredDesserts = desserts.filter((item)=>{
-      return item.tags.map((tag) => tag.toLowerCase()).includes(tag.toLowerCase())
-    });
-  }
-
-  res.json(filteredDesserts);
+  const sql = "SELECT * FROM posts";
+  connection.query(sql, (err, results) => {
+    if (err) {
+      return res
+        .status(500)
+        .json({ error: `errore durante l'esecuzione della query:` + err });
+    }
+    res.json(results);
+  });
 };
 // show
 const show = (req, res) => {
@@ -38,7 +35,7 @@ const store = (req, res) => {
   // creo il nuovo id
   const newId = desserts[desserts.length - 1].id + 1;
   // destructuring
-  const {title, content, image, tags} = req.body
+  const { title, content, image, tags } = req.body;
 
   // creo un nuovo oggetto dessert
   const newDessert = {
@@ -49,33 +46,33 @@ const store = (req, res) => {
     tags,
   };
   // aggiungo il nuovo dessert alla lista
-  desserts.push(newDessert),
-  console.log(desserts);
+  desserts.push(newDessert), console.log(desserts);
   res.status(201).json(newDessert);
 };
 
 // update
 const update = (req, res) => {
   const id = parseInt(req.params.id);
-  const dessert = desserts.find((item)=>{
-    return item.id === id
-  })
-  if(!dessert){
-    return res.status(404).json({error:"404 Not Found", message: "Dolce non trovato"})
+  const dessert = desserts.find((item) => {
+    return item.id === id;
+  });
+  if (!dessert) {
+    return res
+      .status(404)
+      .json({ error: "404 Not Found", message: "Dolce non trovato" });
   }
 
-// destructuring 
+  // destructuring
 
-const { title, content, image, tags} = req.body
+  const { title, content, image, tags } = req.body;
 
   // modifico i dati
   dessert.title = title;
   dessert.content = content;
   dessert.image = image;
-  dessert.tags = tags
+  dessert.tags = tags;
 
-  res.send(dessert)
-
+  res.send(dessert);
 };
 // delete
 const destroy = (req, res) => {
